@@ -30,7 +30,21 @@ public class AdminTokenFilter extends OncePerRequestFilter {
                 || "PUT".equals(method)
                 || "PATCH".equals(method)
                 || "DELETE".equals(method);
-        return !writeRequest || !request.getRequestURI().startsWith("/api/");
+
+        if (!writeRequest) {
+            return true;
+        }
+
+        String path = request.getServletPath();
+        if (path == null || path.isBlank()) {
+            path = request.getRequestURI();
+            String contextPath = request.getContextPath();
+            if (contextPath != null && !contextPath.isEmpty() && path.startsWith(contextPath)) {
+                path = path.substring(contextPath.length());
+            }
+        }
+
+        return path == null || !("/api".equals(path) || path.startsWith("/api/"));
     }
 
     @Override
