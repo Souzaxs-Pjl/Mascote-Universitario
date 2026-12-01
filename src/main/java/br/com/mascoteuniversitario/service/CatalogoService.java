@@ -26,7 +26,8 @@ public class CatalogoService {
  }
 
  @Transactional(readOnly=true) public List<Map<String,Object>> listarUniversidades(){return universidades.findAll().stream().map(this::mapUni).toList();}
- @Transactional(readOnly=true) public List<Map<String,Object>> buscarUniversidades(String termo){return universidades.buscarPorNome(termo==null?"":termo.trim()).stream().map(this::mapUni).toList();}\n @Transactional(readOnly=true) public ResponseEntity<Map<String,Object>> universidade(Long id){return universidades.findById(id).map(x->ResponseEntity.ok(mapUni(x))).orElseGet(()->erro("Universidade não encontrada.",404));}
+ @Transactional(readOnly=true) public List<Map<String,Object>> buscarUniversidades(String termo){return universidades.buscarPorNome(termo==null?"":termo.trim()).stream().map(this::mapUni).toList();}
+ @Transactional(readOnly=true) public ResponseEntity<Map<String,Object>> universidade(Long id){return universidades.findById(id).map(x->ResponseEntity.ok(mapUni(x))).orElseGet(()->erro("Universidade não encontrada.",404));}
  @Transactional public ResponseEntity<Map<String,Object>> criarUniversidade(Map<String,Object>d){
   String nome=texto(d.get("nome"),150); if(nome==null)return erro("Nome obrigatório (máximo 150).",400);
   if(universidades.existsByNomeIgnoreCase(nome))return erro("Universidade já cadastrada.",409);
