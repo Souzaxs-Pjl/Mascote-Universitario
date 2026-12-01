@@ -11,6 +11,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -51,49 +53,21 @@ public class PartidaController {
             Long mandanteId = Long.valueOf(dados.get("participacaoMandanteId").toString());
             Long visitanteId = Long.valueOf(dados.get("participacaoVisitanteId").toString());
 
-            if (mandanteId.equals(visitanteId)) {
-                return respostaErro("Mandante e visitante devem ser diferentes.",
-                        HttpStatus.BAD_REQUEST);
+            ResponseEntity<Map<String, Object>> validacao =
+                    validarParticipacoes(mandanteId, visitanteId);
+            if (validacao != null) {
+                return validacao;
             }
 
-            Optional<ParticipacaoCompeticao> mandanteOptional =
-                    participacaoRepository.findById(mandanteId);
-            Optional<ParticipacaoCompeticao> visitanteOptional =
-                    participacaoRepository.findById(visitanteId);
-
-            if (mandanteOptional.isEmpty() || visitanteOptional.isEmpty()) {
-                return respostaErro("Uma ou ambas as participações não foram encontradas.",
-                        HttpStatus.NOT_FOUND);
-            }
-
-            ParticipacaoCompeticao mandante = mandanteOptional.get();
-            ParticipacaoCompeticao visitante = visitanteOptional.get();
-
-            if (mandante.getEquipe().getId().equals(visitante.getEquipe().getId())) {
-                return respostaErro("Uma equipe não pode jogar contra si mesma.",
-                        HttpStatus.BAD_REQUEST);
-            }
-
-            if (!mandante.getCompeticaoModalidade().getId()
-                    .equals(visitante.getCompeticaoModalidade().getId())) {
-                return respostaErro(
-                        "As equipes devem estar inscritas na mesma competição e modalidade.",
-                        HttpStatus.BAD_REQUEST);
-            }
+            ParticipacaoCompeticao mandante =
+                    participacaoRepository.findById(mandanteId).orElseThrow();
+            ParticipacaoCompeticao visitante =
+                    participacaoRepository.findById(visitanteId).orElseThrow();
 
             Partida partida = new Partida();
             partida.setParticipacaoMandante(mandante);
             partida.setParticipacaoVisitante(visitante);
-
-            if (dados.get("dataHora") != null
-                    && !dados.get("dataHora").toString().isBlank()) {
-                partida.setDataHora(LocalDateTime.parse(dados.get("dataHora").toString()));
-            }
-
-            if (dados.get("local") != null) {
-                partida.setLocal(dados.get("local").toString());
-            }
-
+            aplicarDadosAgendamento(partida, dados);
             partida.setStatus("AGENDADA");
 
             Partida salva = partidaRepository.save(partida);
@@ -108,6 +82,111 @@ public class PartidaController {
             return respostaErro(
                     "Data e hora inválidas. Use o formato 2027-04-15T19:30:00.",
                     HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @PutMapping("/{id}")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> atualizar(
+            @PathVariable Long id,
+            @RequestBody Map<String, Object> dados) {
+        Optional<Partida> partidaOptional = partidaRepository.findById(id);
+
+        if (partidaOptional.isEmpty()) {
+            return respostaErro("Partida não encontrada.", HttpStatus.NOT_FOUND);
+        }
+
+        Partida partida = partidaOptional.get();
+
+        if (!"AGENDADA".equals(partida.getStatus())) {
+            return respostaErro(
+                    "Somente partidas agendadas podem ser editadas.",
+                    HttpStatus.CONFLICT);
+        }
+
+        try {
+            Long mandanteId = Long.valueOf(dados.get("participacaoMandanteId").toString());
+            Long visitanteId = Long.valueOf(dados.get("participacaoVisitanteId").toString());
+
+            ResponseEntity<Map<String, Object>> validacao =
+                    validarParticipacoes(mandanteId, visitanteId);
+            if (validacao != null) {
+                return validacao;
+            }
+
+            ParticipacaoCompeticao mandante =
+                    participacaoRepository.findById(mandanteId).orElseThrow();
+            ParticipacaoCompeticao visitante =
+                    participacaoRepository.findById(visitanteId).orElseThrow();
+
+            partida.setParticipacaoMandante(mandante);
+            partida.setParticipacaoVisitante(visitante);
+            aplicarDadosAgendamento(partida, dados);
+
+            Partida salva = partidaRepository.save(partida);
+            return ResponseEntity.ok(converterParaResposta(salva));
+
+        } catch (NullPointerException | NumberFormatException e) {
+            return respostaErro(
+                    "Informe os IDs das participações do mandante e do visitante.",
+                    HttpStatus.BAD_REQUEST);
+        } catch (java.time.format.DateTimeParseException e) {
+            return respostaErro(
+                    "Data e hora inválidas. Use o formato 2027-04-15T19:30:00.",
+                    HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    private ResponseEntity<Map<String, Object>> validarParticipacoes(
+            Long mandanteId, Long visitanteId) {
+        if (mandanteId.equals(visitanteId)) {
+            return respostaErro(
+                    "Mandante e visitante devem ser diferentes.",
+                    HttpStatus.BAD_REQUEST);
+        }
+
+        Optional<ParticipacaoCompeticao> mandanteOptional =
+                participacaoRepository.findById(mandanteId);
+        Optional<ParticipacaoCompeticao> visitanteOptional =
+                participacaoRepository.findById(visitanteId);
+
+        if (mandanteOptional.isEmpty() || visitanteOptional.isEmpty()) {
+            return respostaErro(
+                    "Uma ou ambas as participações não foram encontradas.",
+                    HttpStatus.NOT_FOUND);
+        }
+
+        ParticipacaoCompeticao mandante = mandanteOptional.get();
+        ParticipacaoCompeticao visitante = visitanteOptional.get();
+
+        if (mandante.getEquipe().getId().equals(visitante.getEquipe().getId())) {
+            return respostaErro(
+                    "Uma equipe não pode jogar contra si mesma.",
+                    HttpStatus.BAD_REQUEST);
+        }
+
+        if (!mandante.getCompeticaoModalidade().getId()
+                .equals(visitante.getCompeticaoModalidade().getId())) {
+            return respostaErro(
+                    "As equipes devem estar inscritas na mesma competição e modalidade.",
+                    HttpStatus.BAD_REQUEST);
+        }
+
+        return null;
+    }
+
+    private void aplicarDadosAgendamento(Partida partida, Map<String, Object> dados) {
+        if (dados.get("dataHora") != null
+                && !dados.get("dataHora").toString().isBlank()) {
+            partida.setDataHora(LocalDateTime.parse(dados.get("dataHora").toString()));
+        } else {
+            partida.setDataHora(null);
+        }
+
+        if (dados.get("local") != null) {
+            partida.setLocal(dados.get("local").toString());
+        } else {
+            partida.setLocal(null);
         }
     }
 
