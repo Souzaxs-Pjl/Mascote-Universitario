@@ -188,6 +188,26 @@ class PartidaControllerTest {
         assertEquals("AGENDADA", partida.getStatus());
     }
 
+    @Test
+    void deveListarPartidasPorCompeticaoModalidade() {
+        PartidaRepository repository = mock(PartidaRepository.class);
+        ParticipacaoCompeticaoRepository participacaoRepository =
+                mock(ParticipacaoCompeticaoRepository.class);
+        Partida partida = partidaAgendada();
+        when(repository.findByParticipacaoMandante_CompeticaoModalidade_Id(7L))
+                .thenReturn(List.of(partida));
+
+        PartidaController controller =
+                new PartidaController(repository, participacaoRepository);
+
+        List<Map<String, Object>> resultado =
+                controller.listarPorCompeticaoModalidade(7L);
+
+        assertEquals(1, resultado.size());
+        assertEquals("AGENDADA", resultado.get(0).get("status"));
+        verify(repository).findByParticipacaoMandante_CompeticaoModalidade_Id(7L);
+    }
+
     private Partida partidaAgendada() {
         Partida partida = new Partida();
         ParticipacaoCompeticao mandante = mock(ParticipacaoCompeticao.class);
