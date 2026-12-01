@@ -9,16 +9,20 @@ import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 
 import br.com.mascoteuniversitario.model.Partida;
 import br.com.mascoteuniversitario.model.ParticipacaoCompeticao;
 import br.com.mascoteuniversitario.repository.PartidaRepository;
+import br.com.mascoteuniversitario.repository.ParticipacaoCompeticaoRepository;
 
 class PartidaControllerTest {
 
     @Test
     void deveListarPartidasComDadosBasicos() {
         PartidaRepository repository = mock(PartidaRepository.class);
+        ParticipacaoCompeticaoRepository participacaoRepository =
+                mock(ParticipacaoCompeticaoRepository.class);
         Partida partida = mock(Partida.class);
         ParticipacaoCompeticao mandante = mock(ParticipacaoCompeticao.class);
         ParticipacaoCompeticao visitante = mock(ParticipacaoCompeticao.class);
@@ -31,7 +35,8 @@ class PartidaControllerTest {
         when(visitante.getId()).thenReturn(30L);
         when(partida.getStatus()).thenReturn("AGENDADA");
 
-        PartidaController controller = new PartidaController(repository);
+        PartidaController controller =
+                new PartidaController(repository, participacaoRepository);
 
         List<Map<String, Object>> resultado = controller.listar();
 
@@ -42,5 +47,24 @@ class PartidaControllerTest {
         assertEquals("AGENDADA", resultado.get(0).get("status"));
         assertNull(resultado.get(0).get("placarMandante"));
         assertNull(resultado.get(0).get("placarVisitante"));
+    }
+
+    @Test
+    void naoDeveCadastrarPartidaComMesmaParticipacao() {
+        PartidaRepository repository = mock(PartidaRepository.class);
+        ParticipacaoCompeticaoRepository participacaoRepository =
+                mock(ParticipacaoCompeticaoRepository.class);
+
+        PartidaController controller =
+                new PartidaController(repository, participacaoRepository);
+
+        Map<String, Object> dados = Map.of(
+                "participacaoMandanteId", 5,
+                "participacaoVisitanteId", 5
+        );
+
+        var resposta = controller.cadastrar(dados);
+
+        assertEquals(HttpStatus.BAD_REQUEST, resposta.getStatusCode());
     }
 }
