@@ -15,12 +15,11 @@ API REST para gestão de competições esportivas universitárias: instituiçõe
    $env:DB_URL="jdbc:mysql://localhost:3307/mascote_universitario"
    $env:DB_USER="root"
    $env:DB_PASSWORD="SUA_SENHA"
-   $env:ADMIN_API_TOKEN="TOKEN_FORTE_LOCAL"
    mvn spring-boot:run
 4. Execute os testes: mvn verify
 
-## Segurança
-GET é público. POST, PUT, PATCH e DELETE em /api/ exigem Authorization: Bearer SEU_TOKEN. Configure ADMIN_API_TOKEN; se estiver ausente, escrita retorna 503. O token é proteção administrativa para uso acadêmico, não autenticação de usuários finais. Nunca o inclua em frontend, variável pública ou repositório.
+## Segurança e escopo acadêmico
+A API não implementa autenticação ou autorização. As rotas de escrita também ficam acessíveis sem token. Isso foi mantido de acordo com o conteúdo estudado no projeto acadêmico. Use apenas em ambiente local ou de demonstração controlado; não publique a API aberta em produção ou com dados sensíveis.
 
 ## Endpoints
 Universidades: GET/POST /api/universidades; GET/PUT/DELETE /api/universidades/{id}.
@@ -35,4 +34,4 @@ Partidas, classificação e pontuação: consulte docs/API.md.
 - postman/Mascote-Universitario.postman_collection.json: coleção de requisições.
 - Código-fonte completo no repositório.
 
-Projeto acadêmico em desenvolvimento. Antes de uso público, revisar autenticação/autorização, privacidade e testes HTTP de ponta a ponta.
+Projeto acadêmico em desenvolvimento. Antes de uso público, implementar autenticação/autorização, revisar privacidade e realizar testes HTTP de ponta a ponta.
