@@ -13,6 +13,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 
+import br.com.mascoteuniversitario.model.Equipe;
 import br.com.mascoteuniversitario.model.Partida;
 import br.com.mascoteuniversitario.model.ParticipacaoCompeticao;
 import br.com.mascoteuniversitario.repository.PartidaRepository;
@@ -206,6 +207,49 @@ class PartidaControllerTest {
         assertEquals(1, resultado.size());
         assertEquals("AGENDADA", resultado.get(0).get("status"));
         verify(repository).findByParticipacaoMandante_CompeticaoModalidade_Id(7L);
+    }
+
+    @Test
+    void deveCalcularClassificacaoComPartidaFinalizada() {
+        PartidaRepository repository = mock(PartidaRepository.class);
+        ParticipacaoCompeticaoRepository participacaoRepository =
+                mock(ParticipacaoCompeticaoRepository.class);
+
+        Equipe equipeCasa = mock(Equipe.class);
+        Equipe equipeVisitante = mock(Equipe.class);
+        ParticipacaoCompeticao casa = mock(ParticipacaoCompeticao.class);
+        ParticipacaoCompeticao visitante = mock(ParticipacaoCompeticao.class);
+        Partida partida = new Partida();
+
+        when(equipeCasa.getId()).thenReturn(101L);
+        when(equipeCasa.getNome()).thenReturn("Equipe Casa");
+        when(equipeVisitante.getId()).thenReturn(202L);
+        when(equipeVisitante.getNome()).thenReturn("Equipe Visitante");
+        when(casa.getEquipe()).thenReturn(equipeCasa);
+        when(visitante.getEquipe()).thenReturn(equipeVisitante);
+
+        partida.setParticipacaoMandante(casa);
+        partida.setParticipacaoVisitante(visitante);
+        partida.setPlacarMandante(2);
+        partida.setPlacarVisitante(0);
+        partida.setStatus("FINALIZADA");
+
+        when(repository.findByParticipacaoMandante_CompeticaoModalidade_Id(9L))
+                .thenReturn(List.of(partida));
+
+        PartidaController controller =
+                new PartidaController(repository, participacaoRepository);
+
+        List<Map<String, Object>> tabela = controller.classificacao(9L);
+
+        assertEquals(2, tabela.size());
+        assertEquals("Equipe Casa", tabela.get(0).get("equipe"));
+        assertEquals(3, tabela.get(0).get("pontos"));
+        assertEquals(1, tabela.get(0).get("vitorias"));
+        assertEquals(2, tabela.get(0).get("golsMarcados"));
+        assertEquals("Equipe Visitante", tabela.get(1).get("equipe"));
+        assertEquals(0, tabela.get(1).get("pontos"));
+        assertEquals(1, tabela.get(1).get("derrotas"));
     }
 
     private Partida partidaAgendada() {
