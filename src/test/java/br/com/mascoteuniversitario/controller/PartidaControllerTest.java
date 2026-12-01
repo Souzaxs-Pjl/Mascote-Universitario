@@ -7,6 +7,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -66,5 +67,20 @@ class PartidaControllerTest {
         var resposta = controller.cadastrar(dados);
 
         assertEquals(HttpStatus.BAD_REQUEST, resposta.getStatusCode());
+    }
+
+    @Test
+    void deveRetornarNotFoundAoAtualizarPartidaInexistente() {
+        PartidaRepository repository = mock(PartidaRepository.class);
+        ParticipacaoCompeticaoRepository participacaoRepository =
+                mock(ParticipacaoCompeticaoRepository.class);
+        when(repository.findById(999L)).thenReturn(Optional.empty());
+
+        PartidaController controller =
+                new PartidaController(repository, participacaoRepository);
+
+        var resposta = controller.atualizar(999L, Map.of());
+
+        assertEquals(HttpStatus.NOT_FOUND, resposta.getStatusCode());
     }
 }
