@@ -1,5 +1,8 @@
 package br.com.mascoteuniversitario.controller;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -54,6 +57,107 @@ public class PartidaController {
                 .stream()
                 .map(this::converterParaResposta)
                 .toList();
+    }
+
+    @GetMapping("/classificacao/{competicaoModalidadeId}")
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> classificacao(
+            @PathVariable Long competicaoModalidadeId) {
+        Map<Long, Map<String, Object>> tabela = new LinkedHashMap<>();
+
+        List<Partida> partidas = partidaRepository
+                .findByParticipacaoMandante_CompeticaoModalidade_Id(competicaoModalidadeId);
+
+        for (Partida partida : partidas) {
+            if (!"FINALIZADA".equals(partida.getStatus())
+                    || partida.getPlacarMandante() == null
+                    || partida.getPlacarVisitante() == null) {
+                continue;
+            }
+
+            ParticipacaoCompeticao mandante = partida.getParticipacaoMandante();
+            ParticipacaoCompeticao visitante = partida.getParticipacaoVisitante();
+
+            Map<String, Object> estatisticasMandante =
+                    obterEstatisticas(tabela, mandante);
+            Map<String, Object> estatisticasVisitante =
+                    obterEstatisticas(tabela, visitante);
+
+            int golsMandante = partida.getPlacarMandante();
+            int golsVisitante = partida.getPlacarVisitante();
+
+            atualizarEstatisticas(estatisticasMandante, golsMandante, golsVisitante);
+            atualizarEstatisticas(estatisticasVisitante, golsVisitante, golsMandante);
+
+            if (golsMandante > golsVisitante) {
+                somar(estatisticasMandante, "vitorias", 1);
+                somar(estatisticasVisitante, "derrotas", 1);
+                somar(estatisticasMandante, "pontos", 3);
+            } else if (golsMandante < golsVisitante) {
+                somar(estatisticasVisitante, "vitorias", 1);
+                somar(estatisticasMandante, "derrotas", 1);
+                somar(estatisticasVisitante, "pontos", 3);
+            } else {
+                somar(estatisticasMandante, "empates", 1);
+                somar(estatisticasVisitante, "empates", 1);
+                somar(estatisticasMandante, "pontos", 1);
+                somar(estatisticasVisitante, "pontos", 1);
+            }
+        }
+
+        List<Map<String, Object>> resultado = new ArrayList<>(tabela.values());
+        resultado.sort(
+                Comparator.<Map<String, Object>>comparingInt(item -> (Integer) item.get("pontos"))
+                        .reversed()
+                        .thenComparing(
+                                Comparator.comparingInt(
+                                        (Map<String, Object> item) ->
+                                                (Integer) item.get("saldoGols"))
+                                        .reversed())
+                        .thenComparing(
+                                Comparator.comparingInt(
+                                        (Map<String, Object> item) ->
+                                                (Integer) item.get("golsMarcados"))
+                                        .reversed()));
+
+        for (int i = 0; i < resultado.size(); i++) {
+            resultado.get(i).put("posicao", i + 1);
+        }
+
+        return resultado;
+    }
+
+    private Map<String, Object> obterEstatisticas(
+            Map<Long, Map<String, Object>> tabela,
+            ParticipacaoCompeticao participacao) {
+        Long equipeId = participacao.getEquipe().getId();
+
+        return tabela.computeIfAbsent(equipeId, chave -> {
+            Map<String, Object> estatisticas = new HashMap<>();
+            estatisticas.put("equipeId", equipeId);
+            estatisticas.put("equipe", participacao.getEquipe().getNome());
+            estatisticas.put("jogos", 0);
+            estatisticas.put("vitorias", 0);
+            estatisticas.put("empates", 0);
+            estatisticas.put("derrotas", 0);
+            estatisticas.put("golsMarcados", 0);
+            estatisticas.put("golsSofridos", 0);
+            estatisticas.put("saldoGols", 0);
+            estatisticas.put("pontos", 0);
+            return estatisticas;
+        });
+    }
+
+    private void atualizarEstatisticas(
+            Map<String, Object> estatisticas, int golsMarcados, int golsSofridos) {
+        somar(estatisticas, "jogos", 1);
+        somar(estatisticas, "golsMarcados", golsMarcados);
+        somar(estatisticas, "golsSofridos", golsSofridos);
+        somar(estatisticas, "saldoGols", golsMarcados - golsSofridos);
+    }
+
+    private void somar(Map<String, Object> estatisticas, String campo, int valor) {
+        estatisticas.put(campo, (Integer) estatisticas.get(campo) + valor);
     }
 
     @PostMapping
