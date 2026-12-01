@@ -11,6 +11,7 @@ public class UniversidadeController {
  public UniversidadeController(CatalogoService service){this.service=service;}
  
  @GetMapping public List<Map<String,Object>> listar(){return service.listarUniversidades();}
+ @GetMapping("/buscar") public List<Map<String,Object>> buscarNome(@RequestParam(required=false) String nome){return service.buscarUniversidades(nome);}
  @GetMapping("/{id}") public ResponseEntity<Map<String,Object>> buscar(@PathVariable Long id){return service.universidade(id);}
  @PostMapping public ResponseEntity<Map<String,Object>> criar(@RequestBody Map<String,Object>d){return service.criarUniversidade(d);}
  @PutMapping("/{id}") public ResponseEntity<Map<String,Object>> atualizar(@PathVariable Long id,@RequestBody Map<String,Object>d){return service.atualizarUniversidade(id,d);}
