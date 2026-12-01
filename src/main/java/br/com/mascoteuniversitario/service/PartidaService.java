@@ -28,7 +28,7 @@ public class PartidaService {
     private final ParticipacaoCompeticaoRepository participacaoRepository;
     private final RegraPontuacaoRepository regraPontuacaoRepository;
 
-    public PartidaController(
+    public PartidaService(
             PartidaRepository partidaRepository,
             ParticipacaoCompeticaoRepository participacaoRepository,
             RegraPontuacaoRepository regraPontuacaoRepository) {
