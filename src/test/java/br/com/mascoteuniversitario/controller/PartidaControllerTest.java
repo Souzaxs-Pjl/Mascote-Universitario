@@ -217,16 +217,23 @@ class PartidaControllerTest {
 
         Equipe equipeCasa = mock(Equipe.class);
         Equipe equipeVisitante = mock(Equipe.class);
+        Equipe equipeSemJogo = mock(Equipe.class);
         ParticipacaoCompeticao casa = mock(ParticipacaoCompeticao.class);
         ParticipacaoCompeticao visitante = mock(ParticipacaoCompeticao.class);
+        ParticipacaoCompeticao semJogo = mock(ParticipacaoCompeticao.class);
         Partida partida = new Partida();
 
         when(equipeCasa.getId()).thenReturn(101L);
         when(equipeCasa.getNome()).thenReturn("Equipe Casa");
         when(equipeVisitante.getId()).thenReturn(202L);
         when(equipeVisitante.getNome()).thenReturn("Equipe Visitante");
+        when(equipeSemJogo.getId()).thenReturn(303L);
+        when(equipeSemJogo.getNome()).thenReturn("Equipe Sem Jogo");
         when(casa.getEquipe()).thenReturn(equipeCasa);
         when(visitante.getEquipe()).thenReturn(equipeVisitante);
+        when(semJogo.getEquipe()).thenReturn(equipeSemJogo);
+        when(participacaoRepository.findByCompeticaoModalidade_Id(9L))
+                .thenReturn(List.of(casa, visitante, semJogo));
 
         partida.setParticipacaoMandante(casa);
         partida.setParticipacaoVisitante(visitante);
@@ -242,14 +249,25 @@ class PartidaControllerTest {
 
         List<Map<String, Object>> tabela = controller.classificacao(9L);
 
-        assertEquals(2, tabela.size());
-        assertEquals("Equipe Casa", tabela.get(0).get("equipe"));
-        assertEquals(3, tabela.get(0).get("pontos"));
-        assertEquals(1, tabela.get(0).get("vitorias"));
-        assertEquals(2, tabela.get(0).get("golsMarcados"));
-        assertEquals("Equipe Visitante", tabela.get(1).get("equipe"));
-        assertEquals(0, tabela.get(1).get("pontos"));
-        assertEquals(1, tabela.get(1).get("derrotas"));
+        assertEquals(3, tabela.size());
+        Map<String, Object> linhaCasa = tabela.stream()
+                .filter(linha -> "Equipe Casa".equals(linha.get("equipe")))
+                .findFirst().orElseThrow();
+        Map<String, Object> linhaVisitante = tabela.stream()
+                .filter(linha -> "Equipe Visitante".equals(linha.get("equipe")))
+                .findFirst().orElseThrow();
+        Map<String, Object> linhaSemJogo = tabela.stream()
+                .filter(linha -> "Equipe Sem Jogo".equals(linha.get("equipe")))
+                .findFirst().orElseThrow();
+
+        assertEquals(3, linhaCasa.get("pontos"));
+        assertEquals(1, linhaCasa.get("vitorias"));
+        assertEquals(2, linhaCasa.get("golsMarcados"));
+        assertEquals(0, linhaVisitante.get("pontos"));
+        assertEquals(1, linhaVisitante.get("derrotas"));
+        assertEquals(0, linhaSemJogo.get("jogos"));
+        assertEquals(0, linhaSemJogo.get("pontos"));
+        assertEquals(0, linhaSemJogo.get("golsMarcados"));
     }
 
     private Partida partidaAgendada() {
