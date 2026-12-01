@@ -1,90 +1,38 @@
 # Mascote Universitário
 
-Sistema acadêmico de gestão esportiva universitária, desenvolvido em Java com Spring Boot e MySQL.
+API REST para gestão de competições esportivas universitárias: instituições, organizações, equipes, modalidades, inscrições, participações, partidas, resultados e classificação. O projeto é backend-only; a operação e demonstração são feitas por requisições HTTP, sem frontend obrigatório.
 
 ## Tecnologias
+- Java 21, Spring Boot 3.4.4, Maven
+- MySQL 8, Spring Data JPA/Hibernate
+- JUnit 5, Mockito; CI executa mvn verify
 
-- Java 21
-- Spring Boot 3
-- Maven
-- MySQL 8
-- JUnit e Mockito para testes
-
-## Situação do projeto
-
-O backend está em desenvolvimento incremental. O fluxo de partidas, classificação e configuração de pontuação possui testes automatizados. O GitHub Actions executa `mvn verify` a cada alteração.
-
-**Ainda não considerar pronto para produção:** a proteção atual das operações de escrita usa um token administrativo de servidor. A autenticação administrativa integrada ao frontend ainda precisa ser implementada antes de liberar operações de escrita por uma interface pública.
-
-## Preparar o banco de dados
-
-1. Crie um banco MySQL vazio chamado `mascote_universitario`.
-2. Execute os scripts SQL de `database/schema` em ordem numérica, de `001_inicio.sql` até `012_regra_pontuacao.sql`.
-3. Não execute novamente os scripts em uma base já migrada: eles criam tabelas e podem falhar se elas já existirem.
-
-A aplicação usa por padrão `jdbc:mysql://localhost:3307/mascote_universitario`. Ajuste a porta se o seu MySQL estiver em outra.
-
-## Configuração por variáveis de ambiente
-
-| Variável | Finalidade | Padrão local |
-| --- | --- | --- |
-| `PORT` | Porta HTTP da aplicação | `8080` |
-| `DB_URL` | URL JDBC do MySQL | `jdbc:mysql://localhost:3307/mascote_universitario` |
-| `DB_USER` | Usuário do banco | `root` |
-| `DB_PASSWORD` | Senha do banco | vazia |
-| `ADMIN_API_TOKEN` | Token que protege operações de escrita | não configurado |
-
-Defina um valor forte e aleatório para `ADMIN_API_TOKEN` no ambiente do servidor. Se ele não estiver configurado, operações de escrita retornam `503 Service Unavailable`. Se o token enviado estiver ausente ou incorreto, retornam `401 Unauthorized`.
-
-Nunca coloque o token administrativo no código frontend, em variáveis públicas como `VITE_*`, no repositório ou em mensagens. Um segredo enviado ao navegador deixa de ser secreto. Para habilitar escrita pela interface, implemente autenticação administrativa real no backend ou um fluxo seguro de sessão antes de conectar o frontend.
-
-### Exemplo no PowerShell (Windows)
-
-```powershell
-$env:DB_URL="jdbc:mysql://localhost:3307/mascote_universitario"
-$env:DB_USER="root"
-$env:DB_PASSWORD="SUA_SENHA_LOCAL"
-$env:ADMIN_API_TOKEN="SEU_TOKEN_FORTE"
-mvn spring-boot:run
-```
-
-### Exemplo no Linux/macOS
-
-```bash
-export DB_URL="jdbc:mysql://localhost:3307/mascote_universitario"
-export DB_USER="root"
-export DB_PASSWORD="SUA_SENHA_LOCAL"
-export ADMIN_API_TOKEN="SEU_TOKEN_FORTE"
-mvn spring-boot:run
-```
-
-## Executar testes
-
-```bash
-mvn verify
-```
-
-## Endpoints disponíveis
-
-### Partidas
-
-- `GET /api/partidas` — consulta partidas.
-- `GET /api/partidas/competicao-modalidade/{id}` — partidas por competição/modalidade.
-- `GET /api/partidas/classificacao/{id}` — classificação da competição/modalidade.
-- `POST /api/partidas` — cria partida (token administrativo obrigatório).
-- `PUT /api/partidas/{id}` — atualiza partida (token administrativo obrigatório).
-- `PUT /api/partidas/{id}/resultado` — registra/atualiza resultado (token administrativo obrigatório).
-
-### Regras de pontuação
-
-- `GET /api/regras-pontuacao/{competicaoModalidadeId}` — consulta a regra; se não houver configuração, retorna pontuação padrão 3/1/0.
-- `PUT /api/regras-pontuacao/{competicaoModalidadeId}` — cria ou atualiza pontuação por placar (token administrativo obrigatório).
-
-Para operações de escrita, envie o cabeçalho `Authorization: Bearer SEU_TOKEN` a partir de um cliente seguro. O token é uma proteção temporária de servidor, não um sistema de contas administrativas.
+## Configuração
+1. Instale JDK 21, Maven e MySQL 8.
+2. Execute o script único na raiz: mysql -u root -p < script.sql
+   Ele cria mascote_universitario, todas as tabelas/relacionamentos/restrições e dados demonstrativos. Registros explicitamente marcados como exemplo podem ser removidos ou substituídos por dados oficiais.
+3. Configure no PowerShell:
+   $env:DB_URL="jdbc:mysql://localhost:3307/mascote_universitario"
+   $env:DB_USER="root"
+   $env:DB_PASSWORD="SUA_SENHA"
+   $env:ADMIN_API_TOKEN="TOKEN_FORTE_LOCAL"
+   mvn spring-boot:run
+4. Execute os testes: mvn verify
 
 ## Segurança
+GET é público. POST, PUT, PATCH e DELETE em /api/ exigem Authorization: Bearer SEU_TOKEN. Configure ADMIN_API_TOKEN; se estiver ausente, escrita retorna 503. O token é proteção administrativa para uso acadêmico, não autenticação de usuários finais. Nunca o inclua em frontend, variável pública ou repositório.
 
-- Não versione senhas, tokens ou credenciais.
-- Use variáveis de ambiente no servidor.
-- Mantenha `spring.jpa.hibernate.ddl-auto=none`: a estrutura é controlada pelos scripts SQL.
-- Não exponha operações administrativas a usuários públicos até existir autenticação e autorização apropriadas.
+## Endpoints
+Universidades: GET/POST /api/universidades; GET/PUT/DELETE /api/universidades/{id}.
+Modalidades: GET/POST /api/modalidades; GET/PUT/DELETE /api/modalidades/{id}.
+Competições: GET/POST /api/competicoes; GET/PUT/DELETE /api/competicoes/{id}; GET /api/competicoes/organizacao/{organizacaoId}; GET /api/competicoes/buscar?nome=copa; GET /api/competicoes/periodo?inicio=2027-01-01&fim=2027-12-31.
+Partidas, classificação e pontuação: consulte docs/API.md.
+
+## Entrega
+- script.sql: script único do banco e dados de demonstração.
+- docs/DER.md: diagrama entidade-relacionamento.
+- docs/API.md: endpoints, consultas e regras.
+- postman/Mascote-Universitario.postman_collection.json: coleção de requisições.
+- Código-fonte completo no repositório.
+
+Projeto acadêmico em desenvolvimento. Antes de uso público, revisar autenticação/autorização, privacidade e testes HTTP de ponta a ponta.

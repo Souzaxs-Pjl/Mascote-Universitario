@@ -1,0 +1,321 @@
+{
+  "info": {
+    "name": "Mascote Universitário API",
+    "description": "Coleção de testes HTTP. Defina baseUrl e adminToken.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "universidadeId",
+      "value": "1"
+    },
+    {
+      "key": "modalidadeId",
+      "value": "1"
+    },
+    {
+      "key": "competicaoId",
+      "value": "1"
+    },
+    {
+      "key": "organizacaoId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Status",
+      "item": [
+        {
+          "name": "Status API",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Universidades",
+      "item": [
+        {
+          "name": "Listar",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/universidades"
+          }
+        },
+        {
+          "name": "Buscar ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/universidades/{{universidadeId}}"
+          }
+        },
+        {
+          "name": "Criar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Universidade Teste\",\n  \"sigla\": \"UT\",\n  \"cidade\": \"São Carlos\",\n  \"estado\": \"SP\"\n}"
+            },
+            "url": "{{baseUrl}}/api/universidades"
+          }
+        },
+        {
+          "name": "Atualizar",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Universidade Teste Atualizada\",\n  \"sigla\": \"UT\",\n  \"cidade\": \"São Carlos\",\n  \"estado\": \"SP\"\n}"
+            },
+            "url": "{{baseUrl}}/api/universidades/{{universidadeId}}"
+          }
+        },
+        {
+          "name": "Excluir",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/universidades/{{universidadeId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Modalidades",
+      "item": [
+        {
+          "name": "Listar",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/modalidades"
+          }
+        },
+        {
+          "name": "Buscar ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/modalidades/{{modalidadeId}}"
+          }
+        },
+        {
+          "name": "Criar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Modalidade Teste\",\n  \"descricao\": \"Teste API\"\n}"
+            },
+            "url": "{{baseUrl}}/api/modalidades"
+          }
+        },
+        {
+          "name": "Atualizar",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Modalidade Teste Atualizada\",\n  \"descricao\": \"Teste API\"\n}"
+            },
+            "url": "{{baseUrl}}/api/modalidades/{{modalidadeId}}"
+          }
+        },
+        {
+          "name": "Excluir",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/modalidades/{{modalidadeId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Competições",
+      "item": [
+        {
+          "name": "Listar",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/competicoes"
+          }
+        },
+        {
+          "name": "Buscar ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/competicoes/{{competicaoId}}"
+          }
+        },
+        {
+          "name": "Criar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Competição Teste\",\n  \"edicao\": \"2027\",\n  \"dataInicio\": \"2027-03-01\",\n  \"dataFim\": \"2027-11-30\",\n  \"organizacaoId\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/competicoes"
+          }
+        },
+        {
+          "name": "Atualizar",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Competição Teste Atualizada\",\n  \"edicao\": \"2027\",\n  \"dataInicio\": \"2027-03-01\",\n  \"dataFim\": \"2027-11-30\",\n  \"organizacaoId\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/competicoes/{{competicaoId}}"
+          }
+        },
+        {
+          "name": "Excluir",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/competicoes/{{competicaoId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultas personalizadas",
+      "item": [
+        {
+          "name": "Competição por organização",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/competicoes/organizacao/{{organizacaoId}}"
+          }
+        },
+        {
+          "name": "Buscar competição por nome",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/competicoes/buscar?nome=copa"
+          }
+        },
+        {
+          "name": "Competição por período",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/competicoes/periodo?inicio=2027-01-01&fim=2027-12-31"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Partidas",
+      "item": [
+        {
+          "name": "Listar partidas",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/partidas"
+          }
+        },
+        {
+          "name": "Classificação exemplo",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/partidas/classificacao/1"
+          }
+        },
+        {
+          "name": "Regra de pontuação",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/regras-pontuacao/1"
+          }
+        }
+      ]
+    }
+  ]
+}

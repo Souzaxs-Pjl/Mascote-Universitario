@@ -6,6 +6,9 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.OneToMany;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "universidade")
@@ -26,6 +29,13 @@ public class Universidade {
 
     @Column(length = 2)
     private String estado;
+
+    @OneToMany(mappedBy = "universidade")
+    private List<OrganizacaoEsportiva> organizacoes = new ArrayList<>();
+
+    public List<OrganizacaoEsportiva> getOrganizacoes() {
+        return organizacoes;
+    }
 
     public Universidade() {
     }
