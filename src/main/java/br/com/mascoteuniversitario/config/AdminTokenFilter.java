@@ -40,11 +40,8 @@ public class AdminTokenFilter extends OncePerRequestFilter {
             FilterChain filterChain) throws ServletException, IOException {
 
         if (adminToken.isEmpty()) {
-            response.setStatus(HttpStatus.SERVICE_UNAVAILABLE.value());
-            response.setContentType("application/json");
-            response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-            response.getWriter().write(
-                    "{\"erro\":\"Operações administrativas não configuradas no servidor.\"}");
+            responderErro(response, HttpStatus.SERVICE_UNAVAILABLE,
+                    "Operações administrativas não configuradas no servidor.");
             return;
         }
 
@@ -59,14 +56,20 @@ public class AdminTokenFilter extends OncePerRequestFilter {
                         tokenRecebido.getBytes(StandardCharsets.UTF_8));
 
         if (!valido) {
-            response.setStatus(HttpStatus.UNAUTHORIZED.value());
-            response.setContentType("application/json");
-            response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-            response.getWriter().write(
-                    "{\"erro\":\"Token administrativo ausente ou inválido.\"}");
+            responderErro(response, HttpStatus.UNAUTHORIZED,
+                    "Token administrativo ausente ou inválido.");
             return;
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private void responderErro(
+            HttpServletResponse response, HttpStatus status, String mensagem)
+            throws IOException {
+        response.setStatus(status.value());
+        response.setContentType("application/json");
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        response.getWriter().write("{\"erro\":\"" + mensagem + "\"}");
     }
 }
