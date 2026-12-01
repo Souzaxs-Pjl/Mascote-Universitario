@@ -16,8 +16,10 @@ import org.springframework.http.HttpStatus;
 import br.com.mascoteuniversitario.model.Equipe;
 import br.com.mascoteuniversitario.model.Partida;
 import br.com.mascoteuniversitario.model.ParticipacaoCompeticao;
+import br.com.mascoteuniversitario.model.RegraPontuacao;
 import br.com.mascoteuniversitario.repository.PartidaRepository;
 import br.com.mascoteuniversitario.repository.ParticipacaoCompeticaoRepository;
+import br.com.mascoteuniversitario.repository.RegraPontuacaoRepository;
 
 class PartidaControllerTest {
 
@@ -268,6 +270,59 @@ class PartidaControllerTest {
         assertEquals(0, linhaSemJogo.get("jogos"));
         assertEquals(0, linhaSemJogo.get("pontos"));
         assertEquals(0, linhaSemJogo.get("golsMarcados"));
+    }
+
+    @Test
+    void deveUsarPontuacaoConfiguradaNaClassificacao() {
+        PartidaRepository repository = mock(PartidaRepository.class);
+        ParticipacaoCompeticaoRepository participacaoRepository =
+                mock(ParticipacaoCompeticaoRepository.class);
+        RegraPontuacaoRepository regraRepository = mock(RegraPontuacaoRepository.class);
+
+        Equipe equipeCasa = mock(Equipe.class);
+        Equipe equipeVisitante = mock(Equipe.class);
+        ParticipacaoCompeticao casa = mock(ParticipacaoCompeticao.class);
+        ParticipacaoCompeticao visitante = mock(ParticipacaoCompeticao.class);
+        Partida partida = new Partida();
+        RegraPontuacao regra = new RegraPontuacao();
+        regra.setTipoCalculo("PLACAR");
+        regra.setPontosVitoria(5);
+        regra.setPontosEmpate(2);
+        regra.setPontosDerrota(0);
+
+        when(equipeCasa.getId()).thenReturn(1L);
+        when(equipeCasa.getNome()).thenReturn("Casa");
+        when(equipeVisitante.getId()).thenReturn(2L);
+        when(equipeVisitante.getNome()).thenReturn("Visitante");
+        when(casa.getEquipe()).thenReturn(equipeCasa);
+        when(visitante.getEquipe()).thenReturn(equipeVisitante);
+        when(participacaoRepository.findByCompeticaoModalidade_Id(7L))
+                .thenReturn(List.of(casa, visitante));
+        when(regraRepository.findByCompeticaoModalidade_Id(7L))
+                .thenReturn(Optional.of(regra));
+
+        partida.setParticipacaoMandante(casa);
+        partida.setParticipacaoVisitante(visitante);
+        partida.setPlacarMandante(2);
+        partida.setPlacarVisitante(1);
+        partida.setStatus("FINALIZADA");
+        when(repository.findByParticipacaoMandante_CompeticaoModalidade_Id(7L))
+                .thenReturn(List.of(partida));
+
+        PartidaController controller =
+                new PartidaController(repository, participacaoRepository, regraRepository);
+
+        List<Map<String, Object>> tabela = controller.classificacao(7L);
+
+        Map<String, Object> linhaCasa = tabela.stream()
+                .filter(linha -> "Casa".equals(linha.get("equipe")))
+                .findFirst().orElseThrow();
+        Map<String, Object> linhaVisitante = tabela.stream()
+                .filter(linha -> "Visitante".equals(linha.get("equipe")))
+                .findFirst().orElseThrow();
+
+        assertEquals(5, linhaCasa.get("pontos"));
+        assertEquals(0, linhaVisitante.get("pontos"));
     }
 
     private Partida partidaAgendada() {
