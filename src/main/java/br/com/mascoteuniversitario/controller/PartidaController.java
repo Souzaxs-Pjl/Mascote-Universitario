@@ -45,6 +45,17 @@ public class PartidaController {
                 .toList();
     }
 
+    @GetMapping("/competicao-modalidade/{competicaoModalidadeId}")
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> listarPorCompeticaoModalidade(
+            @PathVariable Long competicaoModalidadeId) {
+        return partidaRepository
+                .findByParticipacaoMandante_CompeticaoModalidade_Id(competicaoModalidadeId)
+                .stream()
+                .map(this::converterParaResposta)
+                .toList();
+    }
+
     @PostMapping
     @Transactional
     public ResponseEntity<Map<String, Object>> cadastrar(
