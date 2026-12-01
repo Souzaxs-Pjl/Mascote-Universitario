@@ -48,8 +48,8 @@ class PartidaControllerTest {
         assertEquals(20L, resultado.get(0).get("participacaoMandanteId"));
         assertEquals(30L, resultado.get(0).get("participacaoVisitanteId"));
         assertEquals("AGENDADA", resultado.get(0).get("status"));
-        assertNull(resultado.get(0).get("placarMandante"));
-        assertNull(resultado.get(0).get("placarVisitante"));
+        assertEquals(0, resultado.get(0).get("placarMandante"));
+        assertEquals(0, resultado.get(0).get("placarVisitante"));
     }
 
     @Test
