@@ -1,5 +1,6 @@
 package br.com.mascoteuniversitario.controller;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -31,17 +32,19 @@ public class PartidaController {
     }
 
     private Map<String, Object> converterParaResposta(Partida partida) {
-        return Map.ofEntries(
-                Map.entry("id", partida.getId()),
-                Map.entry("participacaoMandanteId",
-                        partida.getParticipacaoMandante().getId()),
-                Map.entry("participacaoVisitanteId",
-                        partida.getParticipacaoVisitante().getId()),
-                Map.entry("dataHora", partida.getDataHora()),
-                Map.entry("local", partida.getLocal()),
-                Map.entry("status", partida.getStatus()),
-                Map.entry("placarMandante", partida.getPlacarMandante()),
-                Map.entry("placarVisitante", partida.getPlacarVisitante())
-        );
+        Map<String, Object> resposta = new HashMap<>();
+
+        resposta.put("id", partida.getId());
+        resposta.put("participacaoMandanteId",
+                partida.getParticipacaoMandante().getId());
+        resposta.put("participacaoVisitanteId",
+                partida.getParticipacaoVisitante().getId());
+        resposta.put("dataHora", partida.getDataHora());
+        resposta.put("local", partida.getLocal());
+        resposta.put("status", partida.getStatus());
+        resposta.put("placarMandante", partida.getPlacarMandante());
+        resposta.put("placarVisitante", partida.getPlacarVisitante());
+
+        return resposta;
     }
 }
