@@ -3,6 +3,7 @@ package br.com.mascoteuniversitario.controller;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -82,5 +83,82 @@ class PartidaControllerTest {
         var resposta = controller.atualizar(999L, Map.of());
 
         assertEquals(HttpStatus.NOT_FOUND, resposta.getStatusCode());
+    }
+
+    @Test
+    void deveFinalizarPartidaComPlacarValido() {
+        PartidaRepository repository = mock(PartidaRepository.class);
+        ParticipacaoCompeticaoRepository participacaoRepository =
+                mock(ParticipacaoCompeticaoRepository.class);
+        Partida partida = partidaAgendada();
+
+        when(repository.findById(1L)).thenReturn(Optional.of(partida));
+        when(repository.save(partida)).thenReturn(partida);
+
+        PartidaController controller =
+                new PartidaController(repository, participacaoRepository);
+
+        var resposta = controller.finalizar(1L, Map.of(
+                "placarMandante", 3,
+                "placarVisitante", 1
+        ));
+
+        assertEquals(HttpStatus.OK, resposta.getStatusCode());
+        assertEquals(3, partida.getPlacarMandante());
+        assertEquals(1, partida.getPlacarVisitante());
+        assertEquals("FINALIZADA", partida.getStatus());
+        verify(repository).save(partida);
+    }
+
+    @Test
+    void naoDeveFinalizarPartidaComPlacarNegativo() {
+        PartidaRepository repository = mock(PartidaRepository.class);
+        ParticipacaoCompeticaoRepository participacaoRepository =
+                mock(ParticipacaoCompeticaoRepository.class);
+        Partida partida = partidaAgendada();
+        when(repository.findById(1L)).thenReturn(Optional.of(partida));
+
+        PartidaController controller =
+                new PartidaController(repository, participacaoRepository);
+
+        var resposta = controller.finalizar(1L, Map.of(
+                "placarMandante", -1,
+                "placarVisitante", 0
+        ));
+
+        assertEquals(HttpStatus.BAD_REQUEST, resposta.getStatusCode());
+        assertEquals("AGENDADA", partida.getStatus());
+    }
+
+    @Test
+    void naoDeveFinalizarPartidaFinalizadaNovamente() {
+        PartidaRepository repository = mock(PartidaRepository.class);
+        ParticipacaoCompeticaoRepository participacaoRepository =
+                mock(ParticipacaoCompeticaoRepository.class);
+        Partida partida = partidaAgendada();
+        partida.setStatus("FINALIZADA");
+        when(repository.findById(1L)).thenReturn(Optional.of(partida));
+
+        PartidaController controller =
+                new PartidaController(repository, participacaoRepository);
+
+        var resposta = controller.finalizar(1L, Map.of(
+                "placarMandante", 2,
+                "placarVisitante", 2
+        ));
+
+        assertEquals(HttpStatus.CONFLICT, resposta.getStatusCode());
+    }
+
+    private Partida partidaAgendada() {
+        Partida partida = new Partida();
+        ParticipacaoCompeticao mandante = mock(ParticipacaoCompeticao.class);
+        ParticipacaoCompeticao visitante = mock(ParticipacaoCompeticao.class);
+        when(mandante.getId()).thenReturn(11L);
+        when(visitante.getId()).thenReturn(12L);
+        partida.setParticipacaoMandante(mandante);
+        partida.setParticipacaoVisitante(visitante);
+        partida.setStatus("AGENDADA");
+        return partida;
     }
 }
