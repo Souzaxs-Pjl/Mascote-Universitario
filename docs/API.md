@@ -1,6 +1,6 @@
 # Documentação da API — Mascote Universitário
 
-Base local: http://localhost:8080. GET é público. POST, PUT e DELETE exigem Authorization: Bearer <ADMIN_API_TOKEN>.
+Base local: http://localhost:8080. A API acadêmica não implementa autenticação; todas as rotas listadas podem ser chamadas sem cabeçalho Authorization. Utilize apenas em ambiente local ou de demonstração controlado.
 
 ## Universidades — /api/universidades
 - GET /api/universidades
@@ -57,6 +57,6 @@ Exemplo JSON: {"nome":"Copa Universitária","edicao":"2027","dataInicio":"2027-0
 - Classificação é calculada a partir de partidas finalizadas e regra de pontuação.
 
 ## Respostas HTTP
-200 consulta/atualização; 201 criação; 204 exclusão; 400 dados inválidos; 401 token ausente/inválido; 404 não encontrado; 409 conflito; 503 token administrativo não configurado.
+200 consulta/atualização; 201 criação; 204 exclusão; 400 dados inválidos; 404 não encontrado; 409 conflito.
 
 Configuração, banco e execução: README.md. DER: docs/DER.md. Coleção HTTP: postman/Mascote-Universitario.postman_collection.json.
