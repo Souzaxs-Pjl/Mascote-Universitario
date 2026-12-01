@@ -4,7 +4,7 @@ Base local: http://localhost:8080. GET é público. POST, PUT e DELETE exigem Au
 
 ## Universidades — /api/universidades
 - GET /api/universidades
-- GET /api/universidades/{id}
+- GET /api/universidades/{id}\n- GET /api/universidades/buscar?nome=ifsp
 - POST /api/universidades
 - PUT /api/universidades/{id}
 - DELETE /api/universidades/{id}

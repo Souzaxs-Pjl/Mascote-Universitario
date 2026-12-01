@@ -61,6 +61,13 @@
           }
         },
         {
+          "name": "Buscar por nome (JPQL)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/universidades/buscar?nome=ifsp"
+          }
+        },
+        {
           "name": "Criar",
           "request": {
             "method": "POST",
