@@ -10,10 +10,6 @@
       "value": "http://localhost:8080"
     },
     {
-      "key": "adminToken",
-      "value": ""
-    },
-    {
       "key": "universidadeId",
       "value": "1"
     },
@@ -38,7 +34,8 @@
           "name": "Status API",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/status"
+            "url": "{{baseUrl}}/api/status",
+            "header": []
           }
         }
       ]
@@ -50,21 +47,24 @@
           "name": "Listar",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/universidades"
+            "url": "{{baseUrl}}/api/universidades",
+            "header": []
           }
         },
         {
           "name": "Buscar ID",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/universidades/{{universidadeId}}"
+            "url": "{{baseUrl}}/api/universidades/{{universidadeId}}",
+            "header": []
           }
         },
         {
           "name": "Buscar por nome (JPQL)",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/universidades/buscar?nome=ifsp"
+            "url": "{{baseUrl}}/api/universidades/buscar?nome=ifsp",
+            "header": []
           }
         },
         {
@@ -72,10 +72,6 @@
           "request": {
             "method": "POST",
             "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{adminToken}}"
-              },
               {
                 "key": "Content-Type",
                 "value": "application/json"
@@ -94,10 +90,6 @@
             "method": "PUT",
             "header": [
               {
-                "key": "Authorization",
-                "value": "Bearer {{adminToken}}"
-              },
-              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
@@ -113,12 +105,7 @@
           "name": "Excluir",
           "request": {
             "method": "DELETE",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{adminToken}}"
-              }
-            ],
+            "header": [],
             "url": "{{baseUrl}}/api/universidades/{{universidadeId}}"
           }
         }
@@ -131,14 +118,16 @@
           "name": "Listar",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/modalidades"
+            "url": "{{baseUrl}}/api/modalidades",
+            "header": []
           }
         },
         {
           "name": "Buscar ID",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/modalidades/{{modalidadeId}}"
+            "url": "{{baseUrl}}/api/modalidades/{{modalidadeId}}",
+            "header": []
           }
         },
         {
@@ -146,10 +135,6 @@
           "request": {
             "method": "POST",
             "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{adminToken}}"
-              },
               {
                 "key": "Content-Type",
                 "value": "application/json"
@@ -168,10 +153,6 @@
             "method": "PUT",
             "header": [
               {
-                "key": "Authorization",
-                "value": "Bearer {{adminToken}}"
-              },
-              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
@@ -187,12 +168,7 @@
           "name": "Excluir",
           "request": {
             "method": "DELETE",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{adminToken}}"
-              }
-            ],
+            "header": [],
             "url": "{{baseUrl}}/api/modalidades/{{modalidadeId}}"
           }
         }
@@ -205,14 +181,16 @@
           "name": "Listar",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/competicoes"
+            "url": "{{baseUrl}}/api/competicoes",
+            "header": []
           }
         },
         {
           "name": "Buscar ID",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/competicoes/{{competicaoId}}"
+            "url": "{{baseUrl}}/api/competicoes/{{competicaoId}}",
+            "header": []
           }
         },
         {
@@ -220,10 +198,6 @@
           "request": {
             "method": "POST",
             "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{adminToken}}"
-              },
               {
                 "key": "Content-Type",
                 "value": "application/json"
@@ -242,10 +216,6 @@
             "method": "PUT",
             "header": [
               {
-                "key": "Authorization",
-                "value": "Bearer {{adminToken}}"
-              },
-              {
                 "key": "Content-Type",
                 "value": "application/json"
               }
@@ -261,12 +231,7 @@
           "name": "Excluir",
           "request": {
             "method": "DELETE",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{adminToken}}"
-              }
-            ],
+            "header": [],
             "url": "{{baseUrl}}/api/competicoes/{{competicaoId}}"
           }
         }
@@ -279,21 +244,24 @@
           "name": "Competição por organização",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/competicoes/organizacao/{{organizacaoId}}"
+            "url": "{{baseUrl}}/api/competicoes/organizacao/{{organizacaoId}}",
+            "header": []
           }
         },
         {
           "name": "Buscar competição por nome",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/competicoes/buscar?nome=copa"
+            "url": "{{baseUrl}}/api/competicoes/buscar?nome=copa",
+            "header": []
           }
         },
         {
           "name": "Competição por período",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/competicoes/periodo?inicio=2027-01-01&fim=2027-12-31"
+            "url": "{{baseUrl}}/api/competicoes/periodo?inicio=2027-01-01&fim=2027-12-31",
+            "header": []
           }
         }
       ]
@@ -305,21 +273,24 @@
           "name": "Listar partidas",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/partidas"
+            "url": "{{baseUrl}}/api/partidas",
+            "header": []
           }
         },
         {
           "name": "Classificação exemplo",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/partidas/classificacao/1"
+            "url": "{{baseUrl}}/api/partidas/classificacao/1",
+            "header": []
           }
         },
         {
           "name": "Regra de pontuação",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/regras-pontuacao/1"
+            "url": "{{baseUrl}}/api/regras-pontuacao/1",
+            "header": []
           }
         }
       ]
