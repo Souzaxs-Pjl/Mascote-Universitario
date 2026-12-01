@@ -137,6 +137,56 @@ public class PartidaController {
         }
     }
 
+    @PutMapping("/{id}/resultado")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> finalizar(
+            @PathVariable Long id,
+            @RequestBody Map<String, Object> dados) {
+        Optional<Partida> partidaOptional = partidaRepository.findById(id);
+
+        if (partidaOptional.isEmpty()) {
+            return respostaErro("Partida não encontrada.", HttpStatus.NOT_FOUND);
+        }
+
+        Partida partida = partidaOptional.get();
+
+        if (!"AGENDADA".equals(partida.getStatus())) {
+            return respostaErro(
+                    "Somente partidas agendadas podem ser finalizadas.",
+                    HttpStatus.CONFLICT);
+        }
+
+        try {
+            Integer placarMandante = lerPlacar(dados.get("placarMandante"));
+            Integer placarVisitante = lerPlacar(dados.get("placarVisitante"));
+
+            if (placarMandante < 0 || placarVisitante < 0) {
+                return respostaErro(
+                        "Os placares não podem ser negativos.",
+                        HttpStatus.BAD_REQUEST);
+            }
+
+            partida.setPlacarMandante(placarMandante);
+            partida.setPlacarVisitante(placarVisitante);
+            partida.setStatus("FINALIZADA");
+
+            Partida salva = partidaRepository.save(partida);
+            return ResponseEntity.ok(converterParaResposta(salva));
+
+        } catch (NullPointerException | NumberFormatException e) {
+            return respostaErro(
+                    "Informe os dois placares como números inteiros.",
+                    HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    private Integer lerPlacar(Object valor) {
+        if (valor == null) {
+            throw new NullPointerException("Placar ausente");
+        }
+        return Integer.valueOf(valor.toString());
+    }
+
     private ResponseEntity<Map<String, Object>> validarParticipacoes(
             Long mandanteId, Long visitanteId) {
         if (mandanteId.equals(visitanteId)) {
