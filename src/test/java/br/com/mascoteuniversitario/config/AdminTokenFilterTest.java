@@ -50,4 +50,20 @@ class AdminTokenFilterTest {
         assertEquals(503, response.getStatus());
         assertNull(chain.getRequest());
     }
+
+    @Test
+    void deveProtegerEscritaQuandoAplicacaoUsaContextPath() throws Exception {
+        AdminTokenFilter filter = new AdminTokenFilter("");
+        MockHttpServletRequest request =
+                new MockHttpServletRequest("POST", "/app/api/equipes");
+        request.setContextPath("/app");
+        request.setServletPath("/api/equipes");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        MockFilterChain chain = new MockFilterChain();
+
+        filter.doFilter(request, response, chain);
+
+        assertEquals(503, response.getStatus());
+        assertNull(chain.getRequest());
+    }
 }
