@@ -65,6 +65,13 @@ public class PartidaController {
             @PathVariable Long competicaoModalidadeId) {
         Map<Long, Map<String, Object>> tabela = new LinkedHashMap<>();
 
+        List<ParticipacaoCompeticao> participacoes = participacaoRepository
+                .findByCompeticaoModalidade_Id(competicaoModalidadeId);
+
+        for (ParticipacaoCompeticao participacao : participacoes) {
+            obterEstatisticas(tabela, participacao);
+        }
+
         List<Partida> partidas = partidaRepository
                 .findByParticipacaoMandante_CompeticaoModalidade_Id(competicaoModalidadeId);
 
