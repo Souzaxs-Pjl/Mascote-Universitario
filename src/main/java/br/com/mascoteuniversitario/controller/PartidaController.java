@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,8 +23,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.com.mascoteuniversitario.model.Partida;
 import br.com.mascoteuniversitario.model.ParticipacaoCompeticao;
+import br.com.mascoteuniversitario.model.RegraPontuacao;
 import br.com.mascoteuniversitario.repository.PartidaRepository;
 import br.com.mascoteuniversitario.repository.ParticipacaoCompeticaoRepository;
+import br.com.mascoteuniversitario.repository.RegraPontuacaoRepository;
 
 @RestController
 @RequestMapping("/api/partidas")
@@ -31,12 +34,23 @@ public class PartidaController {
 
     private final PartidaRepository partidaRepository;
     private final ParticipacaoCompeticaoRepository participacaoRepository;
+    private final RegraPontuacaoRepository regraPontuacaoRepository;
 
+    @Autowired
     public PartidaController(
             PartidaRepository partidaRepository,
-            ParticipacaoCompeticaoRepository participacaoRepository) {
+            ParticipacaoCompeticaoRepository participacaoRepository,
+            RegraPontuacaoRepository regraPontuacaoRepository) {
         this.partidaRepository = partidaRepository;
         this.participacaoRepository = participacaoRepository;
+        this.regraPontuacaoRepository = regraPontuacaoRepository;
+    }
+
+    // Construtor simplificado para testes unitários do controller.
+    PartidaController(
+            PartidaRepository partidaRepository,
+            ParticipacaoCompeticaoRepository participacaoRepository) {
+        this(partidaRepository, participacaoRepository, null);
     }
 
     @GetMapping
@@ -72,6 +86,23 @@ public class PartidaController {
             obterEstatisticas(tabela, participacao);
         }
 
+        int pontosVitoria = 3;
+        int pontosEmpate = 1;
+        int pontosDerrota = 0;
+
+        if (regraPontuacaoRepository != null) {
+            Optional<RegraPontuacao> regraOptional = regraPontuacaoRepository
+                    .findByCompeticaoModalidade_Id(competicaoModalidadeId);
+
+            if (regraOptional.isPresent()
+                    && "PLACAR".equals(regraOptional.get().getTipoCalculo())) {
+                RegraPontuacao regra = regraOptional.get();
+                pontosVitoria = regra.getPontosVitoria();
+                pontosEmpate = regra.getPontosEmpate();
+                pontosDerrota = regra.getPontosDerrota();
+            }
+        }
+
         List<Partida> partidas = partidaRepository
                 .findByParticipacaoMandante_CompeticaoModalidade_Id(competicaoModalidadeId);
 
@@ -99,16 +130,18 @@ public class PartidaController {
             if (golsMandante > golsVisitante) {
                 somar(estatisticasMandante, "vitorias", 1);
                 somar(estatisticasVisitante, "derrotas", 1);
-                somar(estatisticasMandante, "pontos", 3);
+                somar(estatisticasMandante, "pontos", pontosVitoria);
+                somar(estatisticasVisitante, "pontos", pontosDerrota);
             } else if (golsMandante < golsVisitante) {
                 somar(estatisticasVisitante, "vitorias", 1);
                 somar(estatisticasMandante, "derrotas", 1);
-                somar(estatisticasVisitante, "pontos", 3);
+                somar(estatisticasVisitante, "pontos", pontosVitoria);
+                somar(estatisticasMandante, "pontos", pontosDerrota);
             } else {
                 somar(estatisticasMandante, "empates", 1);
                 somar(estatisticasVisitante, "empates", 1);
-                somar(estatisticasMandante, "pontos", 1);
-                somar(estatisticasVisitante, "pontos", 1);
+                somar(estatisticasMandante, "pontos", pontosEmpate);
+                somar(estatisticasVisitante, "pontos", pontosEmpate);
             }
         }
 
