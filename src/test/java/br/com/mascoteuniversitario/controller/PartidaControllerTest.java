@@ -150,6 +150,44 @@ class PartidaControllerTest {
         assertEquals(HttpStatus.CONFLICT, resposta.getStatusCode());
     }
 
+
+    @Test
+    void deveRetornarNotFoundAoFinalizarPartidaInexistente() {
+        PartidaRepository repository = mock(PartidaRepository.class);
+        ParticipacaoCompeticaoRepository participacaoRepository =
+                mock(ParticipacaoCompeticaoRepository.class);
+        when(repository.findById(404L)).thenReturn(Optional.empty());
+
+        PartidaController controller =
+                new PartidaController(repository, participacaoRepository);
+
+        var resposta = controller.finalizar(404L, Map.of(
+                "placarMandante", 1,
+                "placarVisitante", 0
+        ));
+
+        assertEquals(HttpStatus.NOT_FOUND, resposta.getStatusCode());
+    }
+
+    @Test
+    void naoDeveFinalizarPartidaSemOsDoisPlacar() {
+        PartidaRepository repository = mock(PartidaRepository.class);
+        ParticipacaoCompeticaoRepository participacaoRepository =
+                mock(ParticipacaoCompeticaoRepository.class);
+        Partida partida = partidaAgendada();
+        when(repository.findById(1L)).thenReturn(Optional.of(partida));
+
+        PartidaController controller =
+                new PartidaController(repository, participacaoRepository);
+
+        var resposta = controller.finalizar(1L, Map.of(
+                "placarMandante", 1
+        ));
+
+        assertEquals(HttpStatus.BAD_REQUEST, resposta.getStatusCode());
+        assertEquals("AGENDADA", partida.getStatus());
+    }
+
     private Partida partidaAgendada() {
         Partida partida = new Partida();
         ParticipacaoCompeticao mandante = mock(ParticipacaoCompeticao.class);
